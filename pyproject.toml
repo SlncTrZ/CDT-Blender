@@ -6,7 +6,7 @@
 
 [project]
 name = "cdt-blender"
-version = "0.2.3"
+version = "0.2.4"
 description = "CDT-Blender generic 3D execution engine for SlncTrZ (provider: blender)"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -64,6 +64,7 @@ include = [
     "blender_mcp_bridge",
     "data/design-rules.json",
     "docs/TOOL_GUIDE.md",
+    "scripts/launch_runtime_profile.py",
     "README.md",
     "LICENSE",
     "ATTRIBUTION.md",

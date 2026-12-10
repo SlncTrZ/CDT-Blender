@@ -1,6 +1,6 @@
 # CDT-Blender — Release and deployment
 
-**Current release:** `0.2.3` · tag `v.0.2.3` at `366c904` (2026-10-30) · MCP contract `cdt-blender-contract-v10` · 121 tools. Installed production on `.227` is `0.2.3` (immutable dir, promoted 2026-10-30T09:54Z); `0.2.1` retained for rollback.
+**Current release:** `0.2.4` · tag `v.0.2.4` (2026-12-10) · MCP contract `cdt-blender-contract-v10` · 121 tools. Installed production on `.227` is `0.2.3` (immutable dir, promoted 2026-10-30T09:54Z); `0.2.1` retained for rollback.
 
 The [release page](https://github.com/SlncTrZ/CDT-Blender/releases) is the source of versioned artifacts. The release workflow produces a bridge wheel, Blender addon ZIP and `SHA256SUMS`. Verify both artifact hashes before installation; source and runtime versions are distinct.
 

@@ -4,6 +4,14 @@ Upstream history lives in the upstream repository (seehiong/blender-mcp-bridge).
 CDT fork entries are marked `[CDT]`. See `ATTRIBUTION.md` (upstream pin
 `b8113ae`, v0.1.3).
 
+## [0.2.4] — Released 2026-12-10 (tag `v.0.2.4`)
+
+- TDQS follow-through: every tool description now carries `Side-effects:` and `Disambiguation:` lines, read-only tools carry `readOnlyHint: true`, and all 635 tool parameters are described (121 tools).
+- Discovery: `help` and `system_capabilities` accept an optional `tool_filter` (case-insensitive substring on tool names); `help` returns the sorted 121-tool catalog. Tool guide documents the discovery workflow.
+- Deps: certifi 2026.7.22 -> 2026.11.20 (PYSEC-2026-4320), pyjwt 2.14.0 -> 2.15.1 (PYSEC-2026-4141/4183).
+- Packaging fix: `scripts/launch_runtime_profile.py` is now included in the sdist, so a wheel built from the sdist no longer fails with `Forced include not found`.
+- No contract change (still `cdt-blender-contract-v10`, 121 tools). Installed production on `.227` is still `0.2.3`; deployment is separate from this source release.
+
 ## [0.2.3] — Released 2026-10-30 (tag `v.0.2.3`, `366c904`)
 
 - Implement opt-in Hybrid On-Demand bridge mode: authenticated MCP discovery and control-plane status remain available while the Windows Blender runtime is detached; native operations fail closed.

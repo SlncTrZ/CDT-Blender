@@ -1,6 +1,6 @@
 # CDT-Blender Versioning, Release & Auth-Preserving Deployment
 
-> Project policy · revised 2026-12-10 · released 0.2.3 (tag `v.0.2.3` at `366c904`, 2026-10-30); installed production 0.2.3 on 227
+> Project policy · revised 2026-12-10 · released 0.2.4 (tag `v.0.2.4`, 2026-12-10); installed production 0.2.3 on 227
 
 ## Three independent identities
 
@@ -27,6 +27,7 @@ Do **not** launch long-lived workstation runtime agents through `powershell.exe`
 ## Current release-channel labels
 
 - `0.2.3`: **released** Hybrid On-Demand (tag `v.0.2.3` at `366c904`, 2026-10-30; installed production on 227, promoted 2026-10-30T09:54Z). The tag was created before the release gates in this document finished; per the 2026-12-10 decision the tag stands as the release (non-destructive path) and the docs were corrected to match. Never reuse `v.0.2.2`.
+- `0.2.4`: **released** TDQS follow-through (tag `v.0.2.4`, 2026-12-10; 121 tools, contract v10 unchanged). Not installed production on 227 — `0.2.3` remains the installed deployment.
 - `v.0.2.2`: existing stable source tag predating Hybrid On-Demand; do not move or overwrite.
 - `v.0.2.1`: previous stable documentation and maintenance release, retains MCP contract v10; superseded as the installed production deployment by `v.0.2.3` (2026-10-30); retained on 227 for rollback.
 - `v.0.2.0`: stable L2 package release; Windows Blender 4.5.3 and offline regressions qualified. This does **not** prove production rollout.

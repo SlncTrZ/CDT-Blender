@@ -9,7 +9,7 @@
 Blender-native MCP provider for bounded 3D execution. The bridge and addon own
 native operations; engineering-domain rules belong to CDT_Engineer.
 
-CDT release `0.2.3` (tag `v.0.2.3`, 2026-10-30; MCP contract `cdt-blender-contract-v10`);
+CDT release `0.2.4` (tag `v.0.2.4`, 2026-12-10; MCP contract `cdt-blender-contract-v10`);
 upstream fork baseline `0.1.3` · 121 public tools. Verified native baseline: Blender 4.5.3 LTS on
 Windows 11. Other versions/platforms are unverified. Modeling/sculpt support is
 tool-specific; context acceptance is not complete modeling/sculpt certification.
