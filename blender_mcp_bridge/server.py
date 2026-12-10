@@ -525,7 +525,7 @@ starlette_app.add_middleware(
     allow_origins=os.getenv(
         "BLENDER_CORS_ORIGINS", "http://localhost,http://127.0.0.1,https://localhost"
     ).split(","),
-    allow_methods=["*"],
+    allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
 )
 

@@ -58,7 +58,6 @@ class MCPClient:
                 json=payload,
                 headers=headers,
                 timeout=60.0,
-                follow_redirects=True,
             )
             response.raise_for_status()
             data = response.json()

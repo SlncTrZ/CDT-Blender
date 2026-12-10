@@ -246,7 +246,11 @@ EXPECTED_TOOL_COUNT = 121
 def _quarantined_names() -> frozenset:
     """Read QUARANTINED from scripts/gen_tools_doc.py without importing it
     (the module runs its drift check at import time)."""
-    tree = ast.parse((Path(__file__).resolve().parents[1] / "scripts" / "gen_tools_doc.py").read_text(encoding="utf-8"))
+    tree = ast.parse(
+        (Path(__file__).resolve().parents[1] / "scripts" / "gen_tools_doc.py").read_text(
+            encoding="utf-8"
+        )
+    )
     for stmt in tree.body:
         if (
             isinstance(stmt, ast.Assign)

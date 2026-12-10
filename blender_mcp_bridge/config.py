@@ -8,6 +8,25 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
+def _get_int_env(*names: str, default: int) -> int:
+    """Read the first set int env var, or the default.
+
+    A non-integer value used to crash at import time with a bare
+    ``ValueError: invalid literal for int()`` traceback; now it names the
+    variable and the offending value. Still fails fast — a bad port must
+    never silently fall back to a default the operator did not choose.
+    """
+    for name in names:
+        raw = os.getenv(name)
+        if raw is None or raw == "":
+            continue
+        try:
+            return int(raw)
+        except ValueError:
+            raise ValueError(f"{name} must be an integer, got {raw!r}") from None
+    return default
+
+
 class Config:
     def __init__(self):
         # 1. MCP Bridge Server (Python Gateway)
@@ -17,7 +36,7 @@ class Config:
         self.bridge_host = os.getenv("MCP_BRIDGE_HOST") or os.getenv("BRIDGE_HOST") or "127.0.0.1"
 
         # Naming: MCP_BRIDGE_PORT (Strict) -> BRIDGE_PORT (Previous) -> 8008 (Default)
-        self.bridge_port = int(os.getenv("MCP_BRIDGE_PORT") or os.getenv("BRIDGE_PORT") or "8008")
+        self.bridge_port = _get_int_env("MCP_BRIDGE_PORT", "BRIDGE_PORT", default=8008)
 
         # CDT fork: fail-closed Bearer token for /mcp (see auth.py). Unset +
         # no MCP_ALLOW_UNAUTHENTICATED=1 means the server refuses to serve.
@@ -57,9 +76,7 @@ class Config:
         )
 
         # Naming: BLENDER_ADDON_PORT (Strict) -> BLENDER_MCP_PORT (Previous) -> 8888 (Default)
-        self.addon_port = int(
-            os.getenv("BLENDER_ADDON_PORT") or os.getenv("BLENDER_MCP_PORT") or "8888"
-        )
+        self.addon_port = _get_int_env("BLENDER_ADDON_PORT", "BLENDER_MCP_PORT", default=8888)
 
         # 3. Assets
         self.assets_dir = os.getenv("BLENDER_ASSETS_DIR")
