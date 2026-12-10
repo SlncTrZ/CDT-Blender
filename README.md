@@ -18,14 +18,26 @@ tool-specific; context acceptance is not complete modeling/sculpt certification.
 
 ## Quickstart / MCP Client Configuration
 
+`cdt-blender` is not published on PyPI, so there is no `uvx cdt-blender`
+one-liner. Install from source, then point the client at the checkout:
+
+```bash
+git clone https://github.com/SlncTrZ/CDT-Blender.git
+cd CDT-Blender
+uv sync --group dev
+```
+
 ### Claude Desktop (`claude_desktop_config.json`)
 
 ```json
 {
   "mcpServers": {
     "cdt-blender": {
-      "command": "uvx",
-      "args": ["cdt-blender", "serve"]
+      "command": "uv",
+      "args": ["run", "--project", "<path-to-CDT-Blender>", "cdt-blender", "serve", "--host", "127.0.0.1", "--port", "8008"],
+      "env": {
+        "BLENDER_MCP_TOKEN": "<your-token>"
+      }
     }
   }
 }
@@ -37,12 +49,20 @@ tool-specific; context acceptance is not complete modeling/sculpt certification.
 {
   "mcpServers": {
     "cdt-blender": {
-      "command": "uvx",
-      "args": ["cdt-blender", "serve"]
+      "command": "uv",
+      "args": ["run", "--project", "<path-to-CDT-Blender>", "cdt-blender", "serve", "--host", "127.0.0.1", "--port", "8008"],
+      "env": {
+        "BLENDER_MCP_TOKEN": "<your-token>"
+      }
     }
   }
 }
 ```
+
+Replace `<path-to-CDT-Blender>` with the checkout path and `<your-token>`
+with the `BLENDER_MCP_TOKEN` provisioned for the bridge (never commit a
+real token). Publishing `cdt-blender` to PyPI — which would make a
+`uvx cdt-blender serve` quickstart real — is a separate release decision.
 
 ---
 

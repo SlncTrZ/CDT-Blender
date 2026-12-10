@@ -61,6 +61,44 @@
 
 Every tool is callable by name. Do not invent tool names.
 
+## Tiered workflow (discover → probe → read → mutate)
+
+Work through the tiers in order; never jump straight to a mutation on a
+fresh session.
+
+1. **Discover** — call `help` (this guide) to confirm the provider contract,
+   then `system_capabilities` for the machine-readable capability map and
+   `system_status` for liveness and addon reachability.
+2. **Probe** — check the capability map and the live `runtime_context`
+   snapshot before any context-sensitive work; unsupported means a typed
+   refusal, never fake success. For design constraints, consult
+   `check_design` / `get_design_rules` BEFORE generating geometry.
+3. **Read** — use the read-only query tools (`object_list`, `object_get`,
+   `object_count`, `organization_list`, `get_scene_info`, `get_object_info`,
+   `get_distance`, `get_viewport_screenshot`, `get_keyframes`,
+   `check_mesh_for_printing`, `document_info`) to observe current state.
+   Every read-only tool is marked `readOnlyHint=true` and its description
+   states `Side-effects: None`.
+4. **Mutate** — only after steps 1–3, call the mutation tool. Every mutation
+   tool states its `Side-effects:` and `Disambiguation:` in its description,
+   carries an `op_id` idempotency key, and pushes an undo step; re-query
+   state with a read tool — or `operation_status` / `reconcile_operation`
+   after a timeout — instead of retrying blindly.
+
+There is no catalog/search tool that lists or filters tools by name or
+capability; this guide plus `docs/tools.md` (121 tools, generated from the
+bridge schemas) is the catalog. If a filtered discovery tool is added later,
+this section gains a step for it.
+
+## Naming exceptions
+
+Tool names follow `<domain>_<action>[_<target>]` (`create_cube`,
+`get_scene_info`, `set_object_dimensions`) — except three single-word names
+kept deliberately: `help` (the SlncTrZ provider-contract entry point, served
+by every provider), `undo` and `redo` (Blender's native history verbs).
+They are documented exceptions, not renames: each carries a
+`Disambiguation:` line stating the exception.
+
 ## Capability map (honest subset)
 
 `system_capabilities` reports static implementation support plus `runtime_support` and `runtime_context` facts for the current Blender process. Unsupported means a typed refusal, never fake success. Version/platform evidence is separate from feature support: an otherwise callable runtime outside the verified 4.5.3/Windows baseline is marked `unverified_runtime`. When the addon is offline or its context query cannot complete within the bounded discovery deadline, `runtime_context.context_available=false` with a stable reason:

@@ -173,7 +173,7 @@ generator and fails loudly on drift.
 | Tool | Description | Parameters (**bold** = required) |
 |---|---|---|
 | `camera_look_at` | Point a camera at a target location. | **camera_name**, **target_location** |
-| `create_camera` | Create camera | **name**, **location**, rotation, lens, type |
+| `create_camera` | Create a camera object in the active scene at a given location, with lens and camera type. | **name**, **location**, rotation, lens, type |
 | `set_active_camera` | Set the active camera for the scene. | **camera_name** |
 
 ## Animation

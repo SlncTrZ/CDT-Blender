@@ -7,7 +7,7 @@ def get_camera_tools() -> list[types.Tool]:
     return [
         types.Tool(
             name="create_camera",
-            description="Create camera",
+            description="Create a camera object in the active scene at a given location, with lens and camera type.",
             inputSchema={
                 "type": "object",
                 "properties": {

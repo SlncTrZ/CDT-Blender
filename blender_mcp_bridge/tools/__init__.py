@@ -3,6 +3,7 @@
 from mcp import types
 
 from ..runtime_transport import READ_ONLY_OPS, is_mutation_op
+from ._tdqs import apply_tdqs_metadata
 from .animation import get_animation_tools
 from .camera import get_camera_tools
 from .collections import get_collection_tools
@@ -108,4 +109,8 @@ def get_mcp_tools() -> list[types.Tool]:
     tools.extend(get_printing_tools())
     tools.extend(get_sculpting_tools())
     tools.extend(get_design_rule_tools())
-    return _inject_op_id(tools)
+    # TDQS metadata layer (tools/_tdqs.py): appends Side-effects: +
+    # Disambiguation: lines, attaches readOnlyHint to read-only tools, and
+    # fills undescribed parameters — applied last so it sees the final list
+    # (including the injected op_id). See _tdqs.py for the data and rationale.
+    return apply_tdqs_metadata(_inject_op_id(tools), is_mutation_tool)

@@ -18,6 +18,11 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from blender_mcp_bridge.tools import get_mcp_tools, is_mutation_tool  # noqa: E402
+from blender_mcp_bridge.tools._tdqs import (  # noqa: E402
+    DISAMBIGUATION,
+    NAMING_EXCEPTIONS,
+    SIDE_EFFECTS,
+)
 
 TOOLS = get_mcp_tools()
 
@@ -274,3 +279,127 @@ def test_quarantined_tools_are_not_advertised():
     advertised = {t.name for t in TOOLS}
     leaked = advertised & _quarantined_names()
     assert not leaked, f"quarantined discipline tools leaked into the contract: {sorted(leaked)}"
+
+
+# --- TDQS (Glama Tool Quality) — 2026-12-10 ---
+#
+# The advertised contract (get_mcp_tools()) must carry, on every tool:
+#   * a "Side-effects:" line and a "Disambiguation:" line (P1/P3), and
+#   * ToolAnnotations(readOnlyHint=True) on read-only tools and NO readOnlyHint
+#     on mutation tools (P1, strict rubric reading), and
+#   * a non-empty description on every top-level parameter (P2), and
+#   * a substantive base description (>= 20 chars) on every tool (P2).
+# The metadata lives in blender_mcp_bridge/tools/_tdqs.py and is applied by
+# get_mcp_tools(); these tests assert the applied contract, so a tool added
+# without TDQS entries fails here until its lines are added to _tdqs.py.
+# Baseline (2026-12-10): P1 0.0, P3 0.0, P2 3.9 (136/633 params undescribed
+# in 38 tools; create_camera 13 chars). After the fix: P1 5.0, P3 5.0, P2 5.0.
+
+
+def _top_level_properties(tool):
+    return tool.inputSchema.get("properties", {}) or {}
+
+
+def _base_description(tool):
+    """First line of the description — the module's own text, before the
+    appended Side-effects:/Disambiguation: lines."""
+    return (tool.description or "").splitlines()[0].strip() if tool.description else ""
+
+
+@pytest.mark.parametrize("tool", TOOLS, ids=[t.name for t in TOOLS])
+def test_tool_has_side_effects_and_disambiguation(tool):
+    """Every advertised tool states its side effects and its neighbours (P1/P3)."""
+    description = tool.description or ""
+    assert "Side-effects:" in description, (
+        f"{tool.name} has no Side-effects: line — add one to tools/_tdqs.py SIDE_EFFECTS"
+    )
+    assert "Disambiguation:" in description, (
+        f"{tool.name} has no Disambiguation: line — add one to tools/_tdqs.py DISAMBIGUATION"
+    )
+
+
+@pytest.mark.parametrize("tool", TOOLS, ids=[t.name for t in TOOLS])
+def test_tool_read_only_annotation_matches_classification(tool):
+    """readOnlyHint=True on read-only tools, absent on mutation tools (P1)."""
+    annotations = tool.annotations
+    hint = getattr(annotations, "readOnlyHint", None) if annotations is not None else None
+    if is_mutation_tool(tool.name):
+        assert hint is None, (
+            f"{tool.name} is a mutation tool but carries readOnlyHint={hint!r} — "
+            "mutation tools must not set readOnlyHint (frozen TDQS rubric P1)"
+        )
+    else:
+        assert hint is True, (
+            f"{tool.name} is read-only but readOnlyHint is {hint!r} — expected True"
+        )
+
+
+def test_tdqs_tables_cover_all_advertised_tools():
+    """The TDQS data tables must cover exactly the advertised tool set, so a
+    new tool cannot slip through without Side-effects/Disambiguation lines."""
+    advertised = {t.name for t in TOOLS}
+    assert set(SIDE_EFFECTS) == advertised, (
+        f"SIDE_EFFECTS coverage drift: missing={sorted(advertised - set(SIDE_EFFECTS))} "
+        f"extra={sorted(set(SIDE_EFFECTS) - advertised)}"
+    )
+    assert set(DISAMBIGUATION) == advertised, (
+        f"DISAMBIGUATION coverage drift: missing={sorted(advertised - set(DISAMBIGUATION))} "
+        f"extra={sorted(set(DISAMBIGUATION) - advertised)}"
+    )
+
+
+EXPECTED_TOTAL_PARAMS = 633
+
+
+def test_all_top_level_params_described():
+    """Every top-level parameter carries a non-empty description (P2).
+
+    The pin (633) is the counted total at the TDQS fix; update it alongside
+    any tool/parameter change, like EXPECTED_TOOL_COUNT above.
+    """
+    total = sum(len(_top_level_properties(t)) for t in TOOLS)
+    undescribed = [
+        f"{t.name}.{name}"
+        for t in TOOLS
+        for name, schema in _top_level_properties(t).items()
+        if not (schema.get("description") or "").strip()
+    ]
+    assert total == EXPECTED_TOTAL_PARAMS, (
+        f"top-level parameter total is {total}, expected {EXPECTED_TOTAL_PARAMS}; "
+        "update the pin alongside the tool change"
+    )
+    assert not undescribed, (
+        f"{len(undescribed)} parameters have no description: {undescribed[:20]} — "
+        "add them to tools/_tdqs.py PARAM_DESCRIPTIONS"
+    )
+
+
+@pytest.mark.parametrize("tool", TOOLS, ids=[t.name for t in TOOLS])
+def test_tool_base_description_is_substantive(tool):
+    """Every tool's own description is substantive (>= 20 chars), not just its
+    name (P2). Measured on the first line so the appended TDQS lines cannot
+    mask a stub description."""
+    base = _base_description(tool)
+    assert len(base) >= 20, (
+        f"{tool.name} base description is {len(base)} chars ({base!r}) — lengthen it "
+        "in its module file (create_camera was the 13-char case fixed 2026-12-10)"
+    )
+
+
+def test_naming_exceptions_are_documented():
+    """help/undo/redo are single-word names — documented P5 exceptions with
+    disambiguation, not renames. The Tool Guide must carry the naming note
+    and each exception's Disambiguation line must state it."""
+    guide = (Path(__file__).resolve().parents[1] / "docs" / "TOOL_GUIDE.md").read_text(
+        encoding="utf-8"
+    )
+    assert "Naming exceptions" in guide, (
+        "docs/TOOL_GUIDE.md has no 'Naming exceptions' note for help/undo/redo"
+    )
+    for name in sorted(NAMING_EXCEPTIONS):
+        assert f"`{name}`" in guide, (
+            f"naming exception `{name}` is not documented in docs/TOOL_GUIDE.md"
+        )
+        assert "documented exception" in DISAMBIGUATION[name], (
+            f"{name}'s Disambiguation line does not state the naming exception"
+        )
