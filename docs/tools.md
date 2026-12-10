@@ -36,8 +36,8 @@ generator and fails loudly on drift.
 
 | Tool | Description | Parameters (**bold** = required) |
 |---|---|---|
-| `help` | Read-only operating contract for the blender provider: versions, authentication, capabilities and the complete usage guide. Call first; no side effects. | — |
-| `system_capabilities` | Read-only machine-readable capability map with supported/unsupported modes and refusal reasons. Preflight before calling mutating tools. No side effects. | — |
+| `help` | Read-only operating contract for the blender provider: versions, authentication, capabilities and the complete usage guide. Call first; no side effects. Pass tool_filter to list only tools whose names contain the subs... | tool_filter |
+| `system_capabilities` | Read-only machine-readable capability map with supported/unsupported modes and refusal reasons. Preflight before calling mutating tools. No side effects. Pass tool_filter to return only capabilities whose names contai... | tool_filter |
 | `system_status` | Read-only liveness report: provider versions, transport mode, guide availability and Blender addon reachability (socket probe only). No side effects. | — |
 
 ## Lifecycle & Recovery

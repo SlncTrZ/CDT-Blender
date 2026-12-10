@@ -19,6 +19,28 @@ from ..config import settings
 from ..local_runtime import _support_status
 from ..runtime_factory import get_runtime
 
+_TOOL_FILTER_SCHEMA = {
+    "type": "string",
+    "description": (
+        "Optional case-insensitive substring filter on tool names. "
+        "Limits the returned tool catalog (help) or capability map "
+        "(system_capabilities) to matching names; omit or pass an empty "
+        "string for the full catalog."
+    ),
+}
+
+
+def _filter_names(names: list[str], tool_filter: str | None) -> list[str]:
+    """Return only the names containing tool_filter (case-insensitive).
+
+    Same pattern as SketchUp's ``_filter_tool_names``: an absent, empty,
+    or non-string filter returns the full list unchanged.
+    """
+    if not isinstance(tool_filter, str) or not tool_filter:
+        return list(names)
+    needle = tool_filter.lower()
+    return [name for name in names if needle in name.lower()]
+
 
 def get_provider_tools() -> list[types.Tool]:
     return [
@@ -27,9 +49,13 @@ def get_provider_tools() -> list[types.Tool]:
             description=(
                 "Read-only operating contract for the blender provider: versions, "
                 "authentication, capabilities and the complete usage guide. "
-                "Call first; no side effects."
+                "Call first; no side effects. Pass tool_filter to list only "
+                "tools whose names contain the substring (case-insensitive)."
             ),
-            inputSchema={"type": "object", "properties": {}},
+            inputSchema={
+                "type": "object",
+                "properties": {"tool_filter": _TOOL_FILTER_SCHEMA},
+            },
         ),
         types.Tool(
             name="system_status",
@@ -45,9 +71,14 @@ def get_provider_tools() -> list[types.Tool]:
             description=(
                 "Read-only machine-readable capability map with supported/unsupported "
                 "modes and refusal reasons. Preflight before calling mutating tools. "
-                "No side effects."
+                "No side effects. Pass tool_filter to return only capabilities "
+                "whose names contain the substring (case-insensitive); "
+                "runtime_context is unchanged."
             ),
-            inputSchema={"type": "object", "properties": {}},
+            inputSchema={
+                "type": "object",
+                "properties": {"tool_filter": _TOOL_FILTER_SCHEMA},
+            },
         ),
     ]
 
@@ -89,9 +120,16 @@ def _runtime_context_snapshot() -> dict[str, Any]:
     return get_runtime().port.runtime_status()
 
 
-def handle_help(_args: dict[str, Any]) -> dict[str, Any]:
+def handle_help(args: dict[str, Any]) -> dict[str, Any]:
+    # Lazy import: tools/__init__.py imports this module, so importing
+    # get_mcp_tools at module level would be circular.
+    from . import get_mcp_tools
+
     content = contract.read_guide()
     guide_file = contract.guide_path()
+    tool_filter = args.get("tool_filter")
+    tool_names = sorted(tool.name for tool in get_mcp_tools())
+    filtered = _filter_names(tool_names, tool_filter)
     return {
         "provider_name": contract.PROVIDER_ID,
         "provider_version": contract.PROVIDER_VERSION,
@@ -102,6 +140,10 @@ def handle_help(_args: dict[str, Any]) -> dict[str, Any]:
         "updated_at": (os.path.getmtime(guide_file) if guide_file else None),
         "authentication": _authentication_description(),
         "capabilities": _capability_summary(),
+        "tools": filtered,
+        "tool_filter": tool_filter,
+        "tool_count": len(tool_names),
+        "filtered_tool_count": len(filtered),
         "content": content,
     }
 
@@ -122,7 +164,12 @@ def handle_system_status(_args: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def handle_system_capabilities(_args: dict[str, Any]) -> dict[str, Any]:
+def handle_system_capabilities(args: dict[str, Any]) -> dict[str, Any]:
+    tool_filter = args.get("tool_filter")
+    capabilities = contract.CAPABILITIES
+    if isinstance(tool_filter, str) and tool_filter:
+        needle = tool_filter.lower()
+        capabilities = {key: value for key, value in capabilities.items() if needle in key.lower()}
     return {
         "provider_name": contract.PROVIDER_ID,
         "contract_version": contract.CONTRACT_VERSION,
@@ -133,7 +180,8 @@ def handle_system_capabilities(_args: dict[str, Any]) -> dict[str, Any]:
             "reported through runtime_context; no unverified context-specific error kind is claimed."
         ),
         "runtime_support": contract.RUNTIME_SUPPORT,
-        "capabilities": contract.CAPABILITIES,
+        "capabilities": capabilities,
+        "tool_filter": tool_filter,
         "runtime_context": _runtime_context_snapshot(),
         "error_kinds": list(contract.ERROR_KINDS),
         "refusal_policy": (

@@ -52,9 +52,9 @@
 
 ## Discovery tools (call by bare name)
 
-- `help` — read-only operating contract (this guide + versions + fingerprint).
+- `help` — read-only operating contract (this guide + versions + fingerprint) plus the `tools` catalog: the full sorted list of the 121 advertised tool names. Pass `tool_filter` (e.g. `camera`, `material`) to list only tools whose names contain the substring (case-insensitive).
 - `system_status` — liveness, versions, addon reachability. No side effects.
-- `system_capabilities` — machine-readable implemented capability map, the evidence-backed `runtime_support` matrix, plus a bounded live `runtime_context` snapshot from the Blender addon when available.
+- `system_capabilities` — machine-readable implemented capability map, the evidence-backed `runtime_support` matrix, plus a bounded live `runtime_context` snapshot from the Blender addon when available. Pass `tool_filter` to return only capabilities whose names contain the substring (case-insensitive); `runtime_context` is unchanged by the filter.
 - Design-rule advisory (`check_design`, `get_design_rules`,
   `list_design_topics`) answers from a local JSON file — milliseconds, no
   network, no Blender needed.
@@ -68,7 +68,9 @@ fresh session.
 
 1. **Discover** — call `help` (this guide) to confirm the provider contract,
    then `system_capabilities` for the machine-readable capability map and
-   `system_status` for liveness and addon reachability.
+   `system_status` for liveness and addon reachability. Narrow the catalog
+   first with `tool_filter` (e.g. `help` with `tool_filter="camera"`) when
+   you already know which tool family you need.
 2. **Probe** — check the capability map and the live `runtime_context`
    snapshot before any context-sensitive work; unsupported means a typed
    refusal, never fake success. For design constraints, consult
@@ -85,10 +87,11 @@ fresh session.
    state with a read tool — or `operation_status` / `reconcile_operation`
    after a timeout — instead of retrying blindly.
 
-There is no catalog/search tool that lists or filters tools by name or
-capability; this guide plus `docs/tools.md` (121 tools, generated from the
-bridge schemas) is the catalog. If a filtered discovery tool is added later,
-this section gains a step for it.
+The catalog is the `help` tool itself: it returns the full sorted list of the
+121 advertised tool names in `tools`, and `tool_filter` narrows it — and the
+`system_capabilities` capability map — to names containing a case-insensitive
+substring. `docs/tools.md` (121 tools, generated from the bridge schemas) is
+the same catalog in static form.
 
 ## Naming exceptions
 

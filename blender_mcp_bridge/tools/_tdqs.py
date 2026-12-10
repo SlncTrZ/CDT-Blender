@@ -330,12 +330,14 @@ DISAMBIGUATION: dict[str, str] = {
     "help": "Use help first to read the provider contract and guide (single-word name "
     "is a documented exception to the domain_action naming rule; see the Tool Guide "
     "naming note). For live state use system_status; for the machine-readable "
-    "capability map use system_capabilities.",
+    "capability map use system_capabilities. Pass tool_filter to narrow the "
+    "returned tool catalog by name substring.",
     "system_status": "Use system_status for liveness and addon reachability. For the "
     "capability map use system_capabilities; for the full guide use help.",
     "system_capabilities": "Use system_capabilities as a machine-readable preflight before "
     "mutating tools. For a human-readable guide use help; for liveness use "
-    "system_status.",
+    "system_status. Pass tool_filter to return only capabilities whose names "
+    "contain the substring.",
     "reconcile_operation": "Use reconcile_operation after a mutation timed out or disconnected, "
     "to resolve or acknowledge its receipt. For a plain receipt lookup use "
     "operation_status; to run a new mutation call the mutation tool itself.",

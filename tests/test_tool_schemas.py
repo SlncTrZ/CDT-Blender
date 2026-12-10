@@ -348,13 +348,14 @@ def test_tdqs_tables_cover_all_advertised_tools():
     )
 
 
-EXPECTED_TOTAL_PARAMS = 633
+EXPECTED_TOTAL_PARAMS = 635
 
 
 def test_all_top_level_params_described():
     """Every top-level parameter carries a non-empty description (P2).
 
-    The pin (633) is the counted total at the TDQS fix; update it alongside
+    The pin (635) is the counted total after the 2026-12-10 follow-through
+    (tool_filter on help + system_capabilities); update it alongside
     any tool/parameter change, like EXPECTED_TOOL_COUNT above.
     """
     total = sum(len(_top_level_properties(t)) for t in TOOLS)
@@ -372,6 +373,23 @@ def test_all_top_level_params_described():
         f"{len(undescribed)} parameters have no description: {undescribed[:20]} — "
         "add them to tools/_tdqs.py PARAM_DESCRIPTIONS"
     )
+
+
+def test_discovery_tools_accept_tool_filter():
+    """help + system_capabilities offer the P4 discovery filter (tool_filter).
+
+    Added 2026-12-10 (TDQS follow-through): the filter is an optional,
+    described string parameter on both discovery tools. It is authored in
+    tools/provider.py, not in _tdqs.py PARAM_DESCRIPTIONS (that table only
+    fills undescribed parameters).
+    """
+    by_name = {tool.name: tool for tool in TOOLS}
+    for name in ("help", "system_capabilities"):
+        props = _top_level_properties(by_name[name])
+        assert "tool_filter" in props, f"{name} has no tool_filter parameter"
+        schema = props["tool_filter"]
+        assert schema.get("type") == "string", f"{name}.tool_filter is not a string"
+        assert (schema.get("description") or "").strip(), f"{name}.tool_filter has no description"
 
 
 @pytest.mark.parametrize("tool", TOOLS, ids=[t.name for t in TOOLS])
