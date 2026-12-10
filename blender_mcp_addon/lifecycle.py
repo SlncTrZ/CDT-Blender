@@ -14,6 +14,10 @@ from collections import OrderedDict
 from collections.abc import Callable
 from typing import Any
 
+# Mirror of blender_mcp_bridge/runtime_transport.py READ_ONLY_OPS (the single
+# source of truth for the mutation rule). This copy exists because the addon
+# runs inside Blender without the bridge package; it must stay identical —
+# tests/test_mutation_classification_parity.py enforces equality.
 READ_ONLY_COMMANDS = frozenset(
     {
         "document_info",

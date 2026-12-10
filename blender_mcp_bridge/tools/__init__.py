@@ -2,6 +2,7 @@
 
 from mcp import types
 
+from ..runtime_transport import READ_ONLY_OPS, is_mutation_op
 from .animation import get_animation_tools
 from .camera import get_camera_tools
 from .collections import get_collection_tools
@@ -23,10 +24,19 @@ from .scene import get_scene_tools
 from .sculpting import get_sculpting_tools
 from .transform import get_common_transform_tools
 
-# Mutation vs read-only classification. Mirrors blender_mcp_addon/lifecycle.py
-# (READ_ONLY_COMMANDS + is_mutation) so op_id is exposed on exactly the tools
-# whose addon handlers can mutate Blender state. Keep the two in sync.
-_NON_MUTATION_TOOLS = frozenset(
+# Mutation vs read-only classification — single source of truth.
+#
+# The rule lives in blender_mcp_bridge/runtime_transport.py (READ_ONLY_OPS +
+# is_mutation_op) and is mirrored addon-side in blender_mcp_addon/lifecycle.py
+# (READ_ONLY_COMMANDS + is_mutation), because the addon runs inside Blender
+# without the bridge package. The mirror is enforced equal by
+# tests/test_mutation_classification_parity.py — never edit one side without
+# the test failing on the other.
+#
+# This module only adds the bridge-local tools that never reach the addon
+# boundary (answered locally), so op_id is exposed on exactly the tools whose
+# addon handlers can mutate Blender state.
+_BRIDGE_LOCAL_NON_MUTATION_TOOLS = frozenset(
     {
         # Provider contract — answered locally by the bridge, never reaches Blender.
         "help",
@@ -36,18 +46,10 @@ _NON_MUTATION_TOOLS = frozenset(
         "check_design",
         "get_design_rules",
         "list_design_topics",
-        # Lifecycle recovery — already carries op_id as a required argument.
-        "reconcile_operation",
-        "operation_status",
-        # Read-only queries — no side effects.
-        "document_info",
-        "object_list",
-        "object_get",
-        "object_count",
-        "organization_list",
-        "check_mesh_for_printing",
     }
 )
+
+_NON_MUTATION_TOOLS = _BRIDGE_LOCAL_NON_MUTATION_TOOLS | READ_ONLY_OPS
 
 _OP_ID_SCHEMA = {
     "type": "string",
@@ -65,9 +67,11 @@ def is_mutation_tool(name: str) -> bool:
     """True when a tool's addon handler mutates Blender state (needs an op_id)."""
     if not name:
         return False
-    if name.startswith("get_"):
+    if name in _NON_MUTATION_TOOLS:
         return False
-    return name not in _NON_MUTATION_TOOLS
+    # The get_* prefix rule and the read-only set both live in
+    # runtime_transport.is_mutation_op; this delegates to it.
+    return is_mutation_op(name)
 
 
 def _inject_op_id(tools: list[types.Tool]) -> list[types.Tool]:

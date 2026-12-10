@@ -201,9 +201,13 @@ ALLOWED_OPS: frozenset[str] = frozenset(
     }
 )
 
-# Mirrors blender_mcp_addon/lifecycle.py READ_ONLY_COMMANDS. The mutation rule
-# below must stay in sync with MutationLifecycleManager.is_mutation: a command
-# is a mutation unless it reads only (get_* prefix or explicit read-only set).
+# Single source of truth (bridge side) for the mutation rule: a command is a
+# mutation unless it reads only (get_* prefix or explicit read-only set).
+# Mirrored addon-side in blender_mcp_addon/lifecycle.py READ_ONLY_COMMANDS
+# (the addon cannot import this module — it runs inside Blender) and derived
+# in blender_mcp_bridge/tools/__init__.py, which unions this set with its
+# bridge-local tools. tests/test_mutation_classification_parity.py fails on
+# any drift between the three.
 READ_ONLY_OPS: frozenset[str] = frozenset(
     {
         "document_info",
