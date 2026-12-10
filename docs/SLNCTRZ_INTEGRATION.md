@@ -1,7 +1,7 @@
 # Gateway integration
 
 The [runtime guide](TOOL_GUIDE.md) owns tool behavior and the contract hash.
-For versioned installation, auth-safe promotion and rollback, see [Release & deployment](RELEASE_AND_DEPLOYMENT.md). Current unreleased source candidate `0.2.3` has contract v10/121 tools; this does **not** imply it is active on the Gateway.
+For versioned installation, auth-safe promotion and rollback, see [Release & deployment](RELEASE_AND_DEPLOYMENT.md). Released `0.2.3` (tag `v.0.2.3`, 2026-10-30) has contract v10/121 tools; it is the installed deployment on `.227` (`v0.2.3/`, promoted 2026-10-30).
 The [generated reference](tools.md) lists the bridge tools.
 
 | Item | Setting |

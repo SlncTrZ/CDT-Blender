@@ -4,14 +4,14 @@ Upstream history lives in the upstream repository (seehiong/blender-mcp-bridge).
 CDT fork entries are marked `[CDT]`. See `ATTRIBUTION.md` (upstream pin
 `b8113ae`, v0.1.3).
 
-## [0.2.3] — Unreleased source candidate — 2026-10-30
+## [0.2.3] — Released 2026-10-30 (tag `v.0.2.3`, `366c904`)
 
 - Implement opt-in Hybrid On-Demand bridge mode: authenticated MCP discovery and control-plane status remain available while the Windows Blender runtime is detached; native operations fail closed.
 - Require independent Gateway/Bridge credential and explicit, authenticated runtime-generation binding; refuse cross-release binding targets and partially attached states.
 - Handle offline/SSH timeout as Standby rather than crashing the bridge; add HTTP and launcher regression tests.
 - Bundle the operator-only `cdt-blender-profile` CLI in the release wheel so the production launcher does not require an untracked source checkout.
 - Keep contract v10/121 tools unchanged; no automatic Windows application start, unattended document modification, or native runtime hot-attach in this release.
-- Production deployment, new immutable artifacts, exact-source CI and Windows Blender 4.5.3 native requalification remain separate gates.
+- Immutable deployment `v0.2.3` installed on 227 and promoted to production 2026-10-30T09:54Z (service switched, health verified — see `INSTALL_RECEIPT.json`); `0.2.1` retained for rollback. Exact-source CI and Windows Blender 4.5.3 native requalification remain tracked gates.
 
 ## [0.2.2] — 2026-10-23
 

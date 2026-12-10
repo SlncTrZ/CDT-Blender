@@ -1,6 +1,6 @@
 # CDT-Blender Versioning, Release & Auth-Preserving Deployment
 
-> Project policy · revised 2026-10-30 · source candidate 0.2.3 (unreleased); installed production 0.2.1
+> Project policy · revised 2026-12-10 · released 0.2.3 (tag `v.0.2.3` at `366c904`, 2026-10-30); installed production 0.2.3 on 227
 
 ## Three independent identities
 
@@ -8,7 +8,7 @@
 - **MCP contract version** is `cdt-blender-contract-v10` and increments when public tools/schema/capability promises change. It is **not** a package version.
 - **Deployment version** is an immutable directory holding the exact release wheel, a pinned workstation agent/addon revision, installed SHA-256 manifest and scoped runtime profile. A release does **not** imply a host is running it.
 
-Sync invariants: package version in `pyproject.toml`, `uv.lock`, and `provider_contract.py` must match; Blender addon numeric `bl_info.version` must match `major.minor.patch`; Git release tag must match the PEP 440 package version. All new release tags are exactly `v.0.x.x`, with three numeric fields and no suffixes. Historic `audit-*` / `freeze/*` tags are evidence/checkpoints and must not trigger publication.
+Sync invariants: package version in `pyproject.toml`, `uv.lock`, and `provider_contract.py` must match; Blender addon numeric `bl_info.version` must match `major.minor.patch`; Git release tag must match the PEP 440 package version. All new release tags are exactly `v.0.x.x`, with three numeric fields and no suffixes. (Historic `v0.2.0rc1` is the sole exception; see channel labels below.) Historic `audit-*` / `freeze/*` tags are evidence/checkpoints and must not trigger publication.
 
 ## Release gates
 
@@ -26,11 +26,11 @@ Do **not** launch long-lived workstation runtime agents through `powershell.exe`
 
 ## Current release-channel labels
 
-- `0.2.3`: unreleased Hybrid On-Demand P0 source candidate. Proposed tag `v.0.2.3` only after exact-source CI/native verification and independent release authorization; never reuse `v.0.2.2`.
+- `0.2.3`: **released** Hybrid On-Demand (tag `v.0.2.3` at `366c904`, 2026-10-30; installed production on 227, promoted 2026-10-30T09:54Z). The tag was created before the release gates in this document finished; per the 2026-12-10 decision the tag stands as the release (non-destructive path) and the docs were corrected to match. Never reuse `v.0.2.2`.
 - `v.0.2.2`: existing stable source tag predating Hybrid On-Demand; do not move or overwrite.
-- `v.0.2.1`: stable documentation and maintenance release, retains MCP contract v10; production activation remains a separate gate.
+- `v.0.2.1`: previous stable documentation and maintenance release, retains MCP contract v10; superseded as the installed production deployment by `v.0.2.3` (2026-10-30); retained on 227 for rollback.
 - `v.0.2.0`: stable L2 package release; Windows Blender 4.5.3 and offline regressions qualified. This does **not** prove production rollout.
-- `v0.2.0rc1`: historical release candidate; do not move or delete its tag.
+- `v0.2.0rc1`: historical release candidate; do not move or delete its tag. **Naming exception:** this tag predates the `v.0.x.x` rule (no dot after `v`) and is retained as history.
 - `0.1.3+cdt.1`: historical fork metadata used by the old installed v9 provider (keep for rollback).
 
 See `CHANGELOG.md`, `docs/TOOL_GUIDE.md` and private host-specific deployment receipts for evidence.

@@ -9,7 +9,7 @@
 Blender-native MCP provider for bounded 3D execution. The bridge and addon own
 native operations; engineering-domain rules belong to CDT_Engineer.
 
-CDT source candidate `0.2.3` (not yet published; MCP contract `cdt-blender-contract-v10`);
+CDT release `0.2.3` (tag `v.0.2.3`, 2026-10-30; MCP contract `cdt-blender-contract-v10`);
 upstream fork baseline `0.1.3` · 121 public tools. Verified native baseline: Blender 4.5.3 LTS on
 Windows 11. Other versions/platforms are unverified. Modeling/sculpt support is
 tool-specific; context acceptance is not complete modeling/sculpt certification.
@@ -80,7 +80,7 @@ Theo quy định bắt buộc, máy trạm PC 171 **không tự ý khởi độn
 
 Kích hoạt từ xa qua SSH từ AI Agent:
 ```bash
-ssh truon@192.168.1.171 "bash /mnt/pc-dev/CDT/CDT-Blender/scripts/start_service.sh 8812 http"
+ssh <workstation-host> "bash /mnt/pc-dev/SlnctrZ/CDT/CDT-Blender/scripts/start_service.sh 8812 http"
 ```
 
 *Lưu ý:* Cần đảm bảo phần mềm Blender 4.x đang mở trên máy tính với addon `blender_mcp_addon` đang lắng nghe trên cổng nội bộ `8888`.

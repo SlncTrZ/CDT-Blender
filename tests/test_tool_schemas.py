@@ -8,6 +8,7 @@ renders with no hint of what will happen if left blank, which is how
 repair_mesh's merge_distance ended up looking like a required-but-empty box.
 """
 
+import ast
 import re
 import sys
 from pathlib import Path
@@ -225,3 +226,47 @@ def test_mutation_and_non_mutation_partition_is_non_empty():
     """Guard the partition itself so the parametrised tests cannot pass on nothing."""
     assert len(_MUTATION_TOOLS) > 50
     assert len(_NON_MUTATION_TOOLS) > 5
+
+
+# --- P0: canonical tool count (2026-12-10, CDT code audit) ---
+#
+# The ONE canonical number is 121 advertised tools, measured at runtime by
+# get_mcp_tools(). The three static counts in the audit reconcile as:
+#   123 `types.Tool(` literals = 122 direct + 1 helper (infographic._tool)
+#   122 literal `name="..."` occurrences (the 7 infographic tools pass their
+#       name positionally to the helper, so grep misses them)
+#   8 of the 122 literal names are QUARANTINED discipline builders
+#       (scripts/gen_tools_doc.py QUARANTINED) — never advertised
+#   121 advertised = 122 - 8 quarantined + 7 infographic
+# If any of these asserts fails, a tool was added/removed/quarantined without
+# updating the docs and the contract version — fix the docs, not the test.
+EXPECTED_TOOL_COUNT = 121
+
+
+def _quarantined_names() -> frozenset:
+    """Read QUARANTINED from scripts/gen_tools_doc.py without importing it
+    (the module runs its drift check at import time)."""
+    tree = ast.parse((Path(__file__).resolve().parents[1] / "scripts" / "gen_tools_doc.py").read_text(encoding="utf-8"))
+    for stmt in tree.body:
+        if (
+            isinstance(stmt, ast.Assign)
+            and any(isinstance(t, ast.Name) and t.id == "QUARANTINED" for t in stmt.targets)
+            and isinstance(stmt.value, (ast.Set, ast.List, ast.Tuple))
+        ):
+            return frozenset(ast.literal_eval(stmt.value))
+    raise AssertionError("QUARANTINED not found in scripts/gen_tools_doc.py")
+
+
+def test_tool_count_is_canonical_121():
+    names = [t.name for t in TOOLS]
+    assert len(TOOLS) == EXPECTED_TOOL_COUNT, (
+        f"advertised tool count is {len(TOOLS)}, expected {EXPECTED_TOOL_COUNT}; "
+        "update the docs/contract version alongside the tool change"
+    )
+    assert len(set(names)) == len(names), "duplicate tool names advertised"
+
+
+def test_quarantined_tools_are_not_advertised():
+    advertised = {t.name for t in TOOLS}
+    leaked = advertised & _quarantined_names()
+    assert not leaked, f"quarantined discipline tools leaked into the contract: {sorted(leaked)}"
